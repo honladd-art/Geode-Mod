@@ -1,4 +1,4 @@
-name: Build Geode mod
+name: Build Geode mod (Android only)
 
 on:
   push:
@@ -9,18 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build ${{ matrix.target }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            target: Win64
-          - os: ubuntu-latest
-            target: Android64
-    runs-on: ${{ matrix.os }}
-
+  build-android:
+    name: Build Android64 (arm64-v8a)
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,13 +21,13 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           sdk: latest
-          target: ${{ matrix.target }}
+          target: Android64
           build-config: Release
 
-      - name: Upload .geode artifact
+      - name: Upload Android .geode
         uses: actions/upload-artifact@v4
         with:
-          name: SkrQuickPanel-${{ matrix.target }}
+          name: SkrQuickPanel-Android64
           path: ${{ steps.build.outputs.build-output }}/*.geode
           if-no-files-found: error
           retention-days: 14
